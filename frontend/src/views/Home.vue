@@ -15,7 +15,6 @@
             :class="{ 'active': selectedMode === mode.value }"
             @click="selectMode(mode.value)"
           >
-            <span class="mode-icon">{{ mode.icon }}</span>
             <span class="mode-label">{{ mode.label }}</span>
           </div>
         </div>
@@ -28,7 +27,6 @@
             :class="{ 'active': selectedMode === mode.value }"
             @click="selectMode(mode.value)"
           >
-            <span class="mode-icon">{{ mode.icon }}</span>
             <span class="mode-label">{{ mode.label }}</span>
           </div>
         </div>
@@ -141,15 +139,15 @@ export default {
       isConverting: false,
       totalProgress: 0,
       tableModes: [
-        { value: 'excel_to_csv', label: 'Excel 转 CSV', icon: '📊➡️📄' },
-        { value: 'csv_to_excel', label: 'CSV 转 Excel', icon: '📄➡️📊' },
-        { value: 'excel_to_json', label: 'Excel 转 JSON', icon: '📊➡️📋' },
-        { value: 'json_to_excel', label: 'JSON 转 Excel', icon: '📋➡️📊' },
-        { value: 'csv_to_json', label: 'CSV 转 JSON', icon: '📄➡️📋' },
-        { value: 'json_to_csv', label: 'JSON 转 CSV', icon: '📋➡️📄' }
+        { value: 'excel_to_csv', label: 'Excel 转 CSV' },
+        { value: 'csv_to_excel', label: 'CSV 转 Excel' },
+        { value: 'excel_to_json', label: 'Excel 转 JSON' },
+        { value: 'json_to_excel', label: 'JSON 转 Excel' },
+        { value: 'csv_to_json', label: 'CSV 转 JSON' },
+        { value: 'json_to_csv', label: 'JSON 转 CSV' }
       ],
       pdfModes: [
-        { value: 'pdf_to_text', label: 'PDF 提取文字', icon: '📕➡️📝' }
+        { value: 'pdf_to_text', label: 'PDF 提取文字' }
       ]
     }
   },
@@ -319,9 +317,14 @@ export default {
         const contentDisposition = response.headers['content-disposition']
         let filename = 'converted_file'
         if (contentDisposition) {
-          const matches = contentDisposition.match(/filename="?([^"]+)"?/)
-          if (matches && matches[1]) {
-            filename = matches[1]
+          const utf8Match = contentDisposition.match(/filename\*=UTF-8''(.+)/i)
+          if (utf8Match && utf8Match[1]) {
+            filename = decodeURIComponent(utf8Match[1])
+          } else {
+            const matches = contentDisposition.match(/filename="?([^"]+)"?/)
+            if (matches && matches[1]) {
+              filename = matches[1]
+            }
           }
         }
         
