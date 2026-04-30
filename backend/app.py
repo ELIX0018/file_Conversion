@@ -101,15 +101,19 @@ def upload_file():
     if file.filename == '':
         return jsonify({'error': 'No file selected'}), 400
     
+    filename = file.filename
+    if hasattr(file, 'filename_encoded') and file.filename_encoded:
+        filename = urllib.parse.unquote(file.filename_encoded)
+    
     file_id = str(uuid.uuid4())
     file_storage[file_id] = {
-        'filename': file.filename,
+        'filename': filename,
         'content': file.read()
     }
     
     return jsonify({
         'file_id': file_id,
-        'filename': file.filename
+        'filename': filename
     })
 
 @app.route('/api/convert', methods=['POST'])
@@ -227,7 +231,8 @@ def download_file(job_id):
     response = make_response(send_file(
         file_bytes,
         mimetype=result['mime_type'],
-        as_attachment=True
+        as_attachment=True,
+        download_name=filename
     ))
     
     response.headers['Content-Disposition'] = f"attachment; filename*=UTF-8''{encoded_filename}"
