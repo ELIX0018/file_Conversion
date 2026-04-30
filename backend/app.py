@@ -1,9 +1,10 @@
-from flask import Flask, request, jsonify, send_file
+from flask import Flask, request, jsonify, send_file, make_response
 from flask_cors import CORS
 import pandas as pd
 import io
 import uuid
 import json
+import urllib.parse
 from PyPDF2 import PdfReader
 
 app = Flask(__name__)
@@ -220,12 +221,18 @@ def download_file(job_id):
     
     conversion_jobs.remove_job(job_id)
     
-    return send_file(
+    filename = result['filename']
+    encoded_filename = urllib.parse.quote(filename, safe='')
+    
+    response = make_response(send_file(
         file_bytes,
         mimetype=result['mime_type'],
-        as_attachment=True,
-        download_name=result['filename']
-    )
+        as_attachment=True
+    ))
+    
+    response.headers['Content-Disposition'] = f"attachment; filename*=UTF-8''{encoded_filename}"
+    
+    return response
 
 @app.route('/api/cleanup/<file_id>', methods=['DELETE'])
 def cleanup_file(file_id):
